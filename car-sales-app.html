@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AutoVault — Car Sales Management</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="car-sales-app.css" />
+  </head>
+  <body>
+    <!-- ═══════════════ SIDEBAR ═══════════════ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="bi bi-car-front-fill"></i></div>
+        <h1>Auto<span>Vault</span></h1>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-label">Menu</div>
+        <a
+          class="nav-item active"
+          id="nav-dashboard"
+          onclick="goTo('dashboard')"
+        >
+          <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a class="nav-item" id="nav-cars" onclick="goTo('cars')">
+          <i class="bi bi-car-front"></i> Car Management
+          <span class="nav-badge" id="nb-cars">0</span>
+        </a>
+        <a class="nav-item" id="nav-sold" onclick="goTo('sold')">
+          <i class="bi bi-bag-check"></i> Sold Cars
+          <span
+            class="nav-badge"
+            id="nb-sold"
+            style="background: var(--red); color: #fff"
+            >0</span
+          >
+        </a>
+        <div class="nav-label" style="margin-top: 20px">System</div>
+        <a class="nav-item" id="nav-settings" onclick="goTo('settings')">
+          <i class="bi bi-gear"></i> Settings
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        AutoVault v1.0 &bull; <span id="sb-clock">--:--</span>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+
+    <!-- ═══════════════ MAIN ═══════════════ -->
+    <div class="main">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <button id="mobile-toggle" onclick="toggleSidebar()">
+          <i class="bi bi-list"></i>
+        </button>
+        <div class="topbar-title" id="topbar-title">
+          Sales <em>Dashboard</em>
+        </div>
+        <div class="topbar-clock" id="topbar-clock">--:--:--</div>
+      </header>
+
+      <div class="content">
+        <!-- ═══════════ PAGE: DASHBOARD ═══════════ -->
+        <div class="page active" id="page-dashboard">
+          <div class="page-hd">
+            <div>
+              <h2>Sales <em>Dashboard</em></h2>
+              <p>Live overview of your car showroom inventory</p>
+            </div>
+          </div>
+
+          <!-- KPIs -->
+          <div class="stats-grid">
+            <div class="stat-card c-amber">
+              <div class="stat-icon"><i class="bi bi-car-front-fill"></i></div>
+              <div class="stat-val" id="k-total">0</div>
+              <div class="stat-lbl">Total Cars</div>
+            </div>
+            <div class="stat-card c-green">
+              <div class="stat-icon">
+                <i class="bi bi-check-circle-fill"></i>
+              </div>
+              <div class="stat-val" id="k-avail">0</div>
+              <div class="stat-lbl">Available</div>
+            </div>
+            <div class="stat-card c-red">
+              <div class="stat-icon"><i class="bi bi-bag-check-fill"></i></div>
+              <div class="stat-val" id="k-sold">0</div>
+              <div class="stat-lbl">Sold</div>
+            </div>
+            <div class="stat-card c-blue">
+              <div class="stat-icon"><i class="bi bi-currency-dollar"></i></div>
+              <div class="stat-val" id="k-rev" style="font-size: 28px">$0</div>
+              <div class="stat-lbl">Total Revenue</div>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <!-- Recent inventory -->
+            <div class="col-lg-7">
+              <p class="sec-title">Recent Inventory</p>
+              <div class="card-box">
+                <div class="tbl-scroll">
+                  <table class="vtbl">
+                    <thead>
+                      <tr>
+                        <th>Car</th>
+                        <th>Year</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dash-recent"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Activity feed -->
+            <div class="col-lg-5">
+              <p class="sec-title">Recent Activity</p>
+              <div class="card-box" style="padding: 4px 18px 6px">
+                <div id="activity-feed">
+                  <div class="empty-st" style="padding: 32px 10px">
+                    <div class="e-ico"><i class="bi bi-clock-history"></i></div>
+                    <h5>No Activity Yet</h5>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════ PAGE: CAR MANAGEMENT ═══════════ -->
+        <div class="page" id="page-cars">
+          <div class="page-hd">
+            <div>
+              <h2>Car <em>Management</em></h2>
+              <p>Add, edit, delete and track your full vehicle inventory</p>
+            </div>
+            <button class="btn-amber" onclick="openAdd()">
+              <i class="bi bi-plus-lg"></i> Add New Car
+            </button>
+          </div>
+
+          <div class="card-box">
+            <div class="card-toolbar">
+              <div class="search-wrap" style="flex: 1; min-width: 180px">
+                <i class="bi bi-search"></i>
+                <input
+                  class="v-input"
+                  id="search-cars"
+                  placeholder="Search name, company or year…"
+                  oninput="renderCars()"
+                />
+              </div>
+              <select
+                class="v-select"
+                style="width: auto"
+                id="fil-status"
+                onchange="renderCars()"
+              >
+                <option value="">All Status</option>
+                <option value="Available">Available</option>
+                <option value="Sold">Sold</option>
+              </select>
+              <select
+                class="v-select"
+                style="width: auto"
+                id="fil-sort"
+                onchange="renderCars()"
+              >
+                <option value="newest">Newest</option>
+                <option value="price-hi">Price ↓</option>
+                <option value="price-lo">Price ↑</option>
+                <option value="alpha">A–Z</option>
+              </select>
+            </div>
+            <div class="tbl-scroll">
+              <table class="vtbl">
+                <thead>
+                  <tr>
+                    <th>Car</th>
+                    <th>Year</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="cars-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════ PAGE: SOLD CARS ═══════════ -->
+        <div class="page" id="page-sold">
+          <div class="page-hd">
+            <div>
+              <h2>Sold <em>Cars</em></h2>
+              <p>Full record of all sold vehicles and total revenue</p>
+            </div>
+          </div>
+
+          <!-- Sold KPIs -->
+          <div
+            class="stats-grid"
+            style="
+              grid-template-columns: repeat(3, 1fr);
+              max-width: 640px;
+              margin-bottom: 24px;
+            "
+          >
+            <div class="stat-card c-red">
+              <div class="stat-icon"><i class="bi bi-bag-check-fill"></i></div>
+              <div class="stat-val" id="sk-count">0</div>
+              <div class="stat-lbl">Total Sold</div>
+            </div>
+            <div class="stat-card c-amber">
+              <div class="stat-icon"><i class="bi bi-cash-stack"></i></div>
+              <div class="stat-val" id="sk-rev" style="font-size: 24px">$0</div>
+              <div class="stat-lbl">Revenue</div>
+            </div>
+            <div class="stat-card c-green">
+              <div class="stat-icon"><i class="bi bi-bar-chart-fill"></i></div>
+              <div class="stat-val" id="sk-avg" style="font-size: 24px">$0</div>
+              <div class="stat-lbl">Avg. Sale</div>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <div class="card-toolbar">
+              <div class="search-wrap" style="flex: 1; min-width: 180px">
+                <i class="bi bi-search"></i>
+                <input
+                  class="v-input"
+                  id="search-sold"
+                  placeholder="Search sold cars…"
+                  oninput="renderSold()"
+                />
+              </div>
+            </div>
+            <div class="tbl-scroll">
+              <table class="vtbl">
+                <thead>
+                  <tr>
+                    <th>Car</th>
+                    <th>Year</th>
+                    <th>Sale Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="sold-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════ PAGE: SETTINGS ═══════════ -->
+        <div class="page" id="page-settings">
+          <div class="page-hd">
+            <div>
+              <h2>App <em>Settings</em></h2>
+              <p>Configure preferences and manage showroom data</p>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-lg-6">
+              <div class="s-card">
+                <div class="s-head">
+                  <i class="bi bi-building"></i> Showroom Info
+                </div>
+                <div style="padding: 16px 20px 20px">
+                  <div class="mb-3">
+                    <label class="flabel">Showroom Name</label>
+                    <input
+                      class="v-input"
+                      id="cfg-name"
+                      value="AutoVault Premium Motors"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label class="flabel">Currency Symbol</label>
+                    <input
+                      class="v-input"
+                      id="cfg-cur"
+                      value="$"
+                      style="max-width: 80px"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label class="flabel">Address</label>
+                    <input
+                      class="v-input"
+                      id="cfg-addr"
+                      value="99 Racetrack Blvd, Motor City"
+                    />
+                  </div>
+                  <div>
+                    <label class="flabel">Phone</label>
+                    <input
+                      class="v-input"
+                      id="cfg-tel"
+                      value="+1 (555) 000-0000"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="s-card">
+                <div class="s-head">
+                  <i class="bi bi-toggles"></i> Preferences
+                </div>
+                <div class="s-row">
+                  <div>
+                    <div class="s-lbl">Confirm Before Delete</div>
+                    <div class="s-desc">
+                      Show a dialog when removing records
+                    </div>
+                  </div>
+                  <label class="tog"
+                    ><input type="checkbox" id="cfg-confirm" checked /><span
+                      class="tog-s"
+                    ></span
+                  ></label>
+                </div>
+                <div class="s-row">
+                  <div>
+                    <div class="s-lbl">Activity Log</div>
+                    <div class="s-desc">
+                      Track all add / edit / delete events
+                    </div>
+                  </div>
+                  <label class="tog"
+                    ><input type="checkbox" id="cfg-log" checked /><span
+                      class="tog-s"
+                    ></span
+                  ></label>
+                </div>
+                <div class="s-row">
+                  <div>
+                    <div class="s-lbl">Auto-sort Newest First</div>
+                    <div class="s-desc">Default table sort on load</div>
+                  </div>
+                  <label class="tog"
+                    ><input type="checkbox" id="cfg-autosort" checked /><span
+                      class="tog-s"
+                    ></span
+                  ></label>
+                </div>
+              </div>
+
+              <div class="s-card">
+                <div class="s-head">
+                  <i class="bi bi-database"></i> Data Management
+                </div>
+                <div class="s-row">
+                  <div>
+                    <div class="s-lbl">Load Demo Inventory</div>
+                    <div class="s-desc">Populate with 10 sample cars</div>
+                  </div>
+                  <button class="btn-amber" onclick="loadDemo()">
+                    <i class="bi bi-arrow-repeat"></i> Load Demo
+                  </button>
+                </div>
+                <div class="s-row">
+                  <div>
+                    <div class="s-lbl">Clear All Records</div>
+                    <div class="s-desc">
+                      Permanently remove all cars and logs
+                    </div>
+                  </div>
+                  <button class="btn-red" onclick="confirmClear()">
+                    <i class="bi bi-trash3"></i> Clear All
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12" style="text-align: right; padding-top: 4px">
+              <button class="btn-amber" onclick="saveSettings()">
+                <i class="bi bi-check-lg"></i> Save Settings
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /content -->
+    </div>
+    <!-- /main -->
+
+    <!-- ═══════════════ MODAL: ADD / EDIT ═══════════════ -->
+    <div class="overlay" id="modal-car">
+      <div class="modal-box">
+        <div class="modal-hd">
+          <h3 id="modal-title">ADD NEW CAR</h3>
+          <button class="modal-close" onclick="closeModal()">
+            <i class="bi bi-x"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="edit-id" />
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="flabel">Car Name *</label>
+              <input
+                class="v-input"
+                id="f-name"
+                placeholder="e.g. Mustang GT"
+              />
+            </div>
+            <div class="col-6">
+              <label class="flabel">Company *</label>
+              <input class="v-input" id="f-company" placeholder="e.g. Ford" />
+            </div>
+            <div class="col-6">
+              <label class="flabel">Price (USD) *</label>
+              <input
+                class="v-input"
+                id="f-price"
+                type="number"
+                min="0"
+                placeholder="e.g. 42000"
+              />
+            </div>
+            <div class="col-6">
+              <label class="flabel">Model Year *</label>
+              <input
+                class="v-input"
+                id="f-year"
+                type="number"
+                min="1900"
+                max="2099"
+                placeholder="e.g. 2024"
+              />
+            </div>
+            <div class="col-12">
+              <label class="flabel">Status</label>
+              <select class="v-select" id="f-status">
+                <option value="Available">Available</option>
+                <option value="Sold">Sold</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-ft">
+          <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn-amber" onclick="saveCar()">
+            <i class="bi bi-floppy2-fill"></i> Save Car
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ MODAL: CONFIRM ═══════════════ -->
+    <div class="overlay" id="modal-confirm">
+      <div class="confirm-box">
+        <div class="c-ico" id="c-ico">⚠️</div>
+        <h4 id="c-title">ARE YOU SURE?</h4>
+        <p id="c-msg">This action cannot be undone.</p>
+        <div class="cf-btns">
+          <button class="btn-ghost" onclick="closeConfirm()">Cancel</button>
+          <button class="btn-red" id="c-ok-btn">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toasts"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="car-sales-app.js"></script>
+  </body>
+</html>
